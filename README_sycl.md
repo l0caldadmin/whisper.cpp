@@ -330,25 +330,11 @@ Output (example):
 |compute capability 3.0|OpenCL running time, slower than level-zero in most cases|
 
 3. Set device ID and execute whisper.cpp
- if you want you can set device at runtime with -dev #   
-
-Set device order & ID 
+ Set device using ID from above (-dev #)
+Within build dir run a quick test (download a model from https://huggingface.co/ggerganov/whisper.cpp)
 ```
-$env:ONEAPI_DEVICE_SELECTOR = "level_zero:0"
-```
-
-Optionally set cache for faster restarts or device order
-```
-$env:SYCL_CACHE_PERSISTENT = "1"
-```
-```
-$env:ZE_ENABLE_PCI_ID_DEVICE_ORDER = "1"
-```
-
-
-Within build dir run a quick test 
-```
-bin\whisper-cli.exe -nfa  -m ..\models\for-tests-ggml-medium.en.bin -f ..\samples\jfk.wav
+# https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-large-v3-turbo.bin is used here placed in whisper.cpp/models
+bin\whisper-cli.exe -nfa -dev 0  -m ..\models\ggml-large-v3-turbo.bin -f ..\samples\jfk.wav
 ```
 
 4. Check the device ID in output
