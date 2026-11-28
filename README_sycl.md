@@ -283,14 +283,9 @@ Option 1:
 cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=icx -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release -DGGML_SYCL_F16=ON 
 cmake --build build --config Release -j
 ```
-Option 2:
+Option 2 (FP32): 
 ```
-cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release -DGGML_SYCL_F16=ON 
-cmake --build build --config Release -j
-```
-Option 3 (FP32): 
-```
-cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release 
+cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=icx -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release 
 cmake --build build --config Release -j
 ```
 
