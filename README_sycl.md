@@ -8,6 +8,8 @@
 
 [Linux](#linux)
 
+[Windows](#windows)
+
 [Environment Variable](#environment-variable)
 
 [Known Issue](#known-issue)
@@ -230,11 +232,9 @@ Alternatively, users can install **Intel® Deep Learning Essentials** + **oneDNN
 
 Please follow the instructions for downloading and installing the Toolkit for Windows, and preferably keep the default installation values unchanged, notably the installation path *(`C:\Program Files (x86)\Intel\oneAPI` by default)*.
 
-Following guidelines/code snippets assume the default installation values. Otherwise, please make sure the necessary changes are reflected where applicable.
-
 b. Enable oneAPI running environment:
 
-- Type "oneAPI" in the search bar, then open the `Intel oneAPI command prompt for Intel 64 for Visual Studio 2022` App.
+- Type "Developer" in the search bar, then open the `Developer Command Prompt for Visual Studio` App.
 
 - On the command prompt, enable the runtime environment with the following:
 ```
@@ -246,6 +246,7 @@ b. Enable oneAPI running environment:
 ```
 cmd.exe "/K" '"C:\Program Files (x86)\Intel\oneAPI\setvars.bat" && powershell'
 ```
+
 
 c. Verify installation
 
@@ -277,35 +278,20 @@ In the Intel oneAPI command prompt for Intel 64 for Visual Studio command line w
 ```
 @call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64 --force
 
-mkdir -p build && cd build
-
-# Option 1: Use FP16 (recommended for better performance in most cases)
-cmake .. -DWHISPER_SYCL=ON -DCMAKE_C_COMPILER=icx -DCMAKE_CXX_COMPILER=icpx -DWHISPER_SYCL_F16=ON 
+# Option 1:
+cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release -DGGML_SYCL_F16=ON 
 
 # Option 2: Or FP32
-cmake .. -DWHISPER_SYCL=ON -DCMAKE_C_COMPILER=icx -DCMAKE_CXX_COMPILER=icpx
+cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release 
 
-cmake --build . --config Release -j
-```
-
-Or, build just example/main:
-
-```sh
-#build example/main only
-cmake --build . --config Release --target main
-
+cmake --build build --config Release -j
 
 ```
 
-Note:
+### Test
 
-- By default, it will build for all binary files. It will take more time. To reduce the time, we recommend to build for **example/main** only.
 
-### Run
-
-1. Put model file to folder **models**
-
-2. Enable oneAPI running environment:
+1. Enable oneAPI running environment:
 
 - Type "Developer" in the search bar, then open the `Developer Command Prompt for Visual Studio` App.
 
@@ -320,7 +306,7 @@ Note:
 cmd.exe "/K" '"C:\Program Files (x86)\Intel\oneAPI\setvars.bat" && powershell'
 ```
 
-3. Verify installation
+2. Verify installation
 
 In the oneAPI command line within the bin folder, run the following to print the available SYCL devices:
 
@@ -338,54 +324,34 @@ Output (example):
 [ext_oneapi_level_zero:gpu:0] Intel(R) Level-Zero, Intel(R) Iris(R) Xe Graphics 1.3 [1.3.28044]
 ```
 
-3. List device ID
-
-Run without parameter:
-
-```
-./build/bin/ls-sycl-device
-
-or
-
-./build/bin/main
-```
-
-Check the ID in startup log, like:
-
-```
-found 4 SYCL devices:
-  Device 0: Intel(R) Arc(TM) A770 Graphics,	compute capability 1.3,
-    max compute_units 512,	max work group size 1024,	max sub group size 32,	global mem size 16225243136
-  Device 1: Intel(R) FPGA Emulation Device,	compute capability 1.2,
-    max compute_units 24,	max work group size 67108864,	max sub group size 64,	global mem size 67065057280
-  Device 2: 13th Gen Intel(R) Core(TM) i7-13700K,	compute capability 3.0,
-    max compute_units 24,	max work group size 8192,	max sub group size 64,	global mem size 67065057280
-  Device 3: Intel(R) Arc(TM) A770 Graphics,	compute capability 3.0,
-    max compute_units 512,	max work group size 1024,	max sub group size 32,	global mem size 16225243136
-
-```
-
 |Attribute|Note|
 |-|-|
 |compute capability 1.3|Level-zero running time, recommended |
 |compute capability 3.0|OpenCL running time, slower than level-zero in most cases|
 
-4. Set device ID and execute whisper.cpp
+3. Set device ID and execute whisper.cpp
+ if you want you can set device at runtime with -dev #   
 
-Set device ID = 0 by **GGML_SYCL_DEVICE=0**
-
+Set device order & ID 
 ```
-GGML_SYCL_DEVICE=0 ./build/bin/main -m models/ggml-base.en.bin -f samples/jfk.wav
-```
-or run by script:
-
-```
-./examples/sycl/run_whisper.sh
+$env:ONEAPI_DEVICE_SELECTOR = "level_zero:0"
 ```
 
+Optionally set cache for faster restarts or device order
+```
+$env:SYCL_CACHE_PERSISTENT = "1"
+```
+```
+$env:ZE_ENABLE_PCI_ID_DEVICE_ORDER = "1"
+```
 
 
-5. Check the device ID in output
+Within build dir run a quick test 
+```
+bin\whisper-cli.exe -nfa  -m ..\models\for-tests-ggml-medium.en.bin -f ..\samples\jfk.wav
+```
+
+4. Check the device ID in output
 
 Like:
 ```
@@ -393,46 +359,6 @@ Using device **0** (Intel(R) Arc(TM) A770 Graphics) as main device
 ```
 
 
-
-
-
-
-## Environment Variable
-
-#### Build
-
-|Name|Value|Function|
-|-|-|-|
-|WHISPER_SYCL|ON (mandatory)|Enable build with SYCL code path. <br>For FP32/FP16, WHISPER_SYCL=ON is mandatory.|
-|WHISPER_SYCL_F16|ON (optional)|Enable FP16 build with SYCL code path.For FP32, do not set it.|
-|CMAKE_C_COMPILER|icx|Use icx compiler for SYCL code path|
-|CMAKE_CXX_COMPILER|icpx|use icpx for SYCL code path|
-
-#### Running
-
-
-|Name|Value|Function|
-|-|-|-|
-|GGML_SYCL_DEVICE|0 (default) or 1|Set the device id used. Check the device ids by default running output|
-|GGML_SYCL_DEBUG|0 (default) or 1|Enable log function by macro: GGML_SYCL_DEBUG|
-
-## Known Issue
-
-- Error:  `error while loading shared libraries: libsycl.so.7: cannot open shared object file: No such file or directory`.
-
-  Miss to enable oneAPI running environment.
-
-  Install oneAPI base toolkit and enable it by: `source /opt/intel/oneapi/setvars.sh`.
-
-
-- Hang during startup
-
-  llama.cpp use mmap as default way to read model file and copy to GPU. In some system, memcpy will be abnormal and block.
-
-  Solution: add **--no-mmap**.
-
 ## Todo
-
-- Support to build in Windows.
 
 - Support multiple cards.
