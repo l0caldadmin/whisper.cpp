@@ -351,16 +351,24 @@ Using device **0** (Intel(R) Arc(TM) A770 Graphics) as main device
 
 ## Environment Variable
 
-#### Build
+### Build
 
+|Name|Value|Function|
+|-|-|-|
+|GGML_SYCL|ON (mandatory)|Enable build with SYCL code path. <br>For FP32/FP16, WHISPER_SYCL=ON is mandatory.|
+|GGML_SYCL_F16|ON (optional)|Enable FP16 build with SYCL code path.For FP32, do not set it.|
+|CMAKE_C_COMPILER|icx|Use icx compiler for SYCL code path|
+|CMAKE_CXX_COMPILER|icpx|use icpx for SYCL code path|
+
+#### OLD
 |Name|Value|Function|
 |-|-|-|
 |WHISPER_SYCL|ON (mandatory)|Enable build with SYCL code path. <br>For FP32/FP16, WHISPER_SYCL=ON is mandatory.|
 |WHISPER_SYCL_F16|ON (optional)|Enable FP16 build with SYCL code path.For FP32, do not set it.|
-|CMAKE_C_COMPILER|icx|Use icx compiler for SYCL code path|
-|CMAKE_CXX_COMPILER|icpx|use icpx for SYCL code path|
 
-#### Running
+
+
+### Running
 
 
 |Name|Value|Function|
