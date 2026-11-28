@@ -330,11 +330,14 @@ Output (example):
 |compute capability 3.0|OpenCL running time, slower than level-zero in most cases|
 
 3. Set device ID and execute whisper.cpp
- Set device using ID from above (-dev #)
+> [!NOTE]
+> If more than one sycl device exists or device 0 is not your gpu set your perfered sycl device using ID from above (-dev #)
+> it defaults to 0
+
 Within build dir run a quick test (download a model from https://huggingface.co/ggerganov/whisper.cpp)
 ```
 # https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-large-v3-turbo.bin is used here placed in whisper.cpp/models
-bin\whisper-cli.exe -nfa -dev 0  -m ..\models\ggml-large-v3-turbo.bin -f ..\samples\jfk.wav
+bin\whisper-cli.exe -nfa -m ..\models\ggml-large-v3-turbo.bin -f ..\samples\jfk.wav
 ```
 
 4. Check the device ID in output
