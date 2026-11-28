@@ -6,9 +6,9 @@ This example program provide the tools for llama.cpp for SYCL on Intel GPU.
 
 |Tool Name| Function|Status|
 |-|-|-|
-|ls-sycl-device| List all SYCL devices with ID, compute capability, max work group size, etc.|Support|
+|whisper-ls-sycl-device| List all SYCL devices with ID, compute capability, max work group size, etc.|Support|
 
-### ls-sycl-device
+### whisper-ls-sycl-device
 
 List all SYCL devices with ID, compute capability, max work group size, etc.
 
@@ -23,7 +23,7 @@ source /opt/intel/oneapi/setvars.sh
 3. Execute
 
 ```
-./build/bin/ls-sycl-device
+./build/bin/whisper-ls-sycl-device
 ```
 
 Check the ID in startup log, like:
