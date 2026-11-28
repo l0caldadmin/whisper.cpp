@@ -277,19 +277,22 @@ In the Intel oneAPI command prompt for Intel 64 for Visual Studio command line w
 
 ```
 @call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64 --force
-
-# Option 1:
+```
+Option 1:
+```
 cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release -DGGML_SYCL_F16=ON 
-
-# Option 2: Or FP32
-cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release 
-
 cmake --build build --config Release -j
-
+```
+Option 2 (FP32): 
+```
+cmake -B build -G Ninja -DGGML_SYCL=1 -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=icx -DCMAKE_BUILD_TYPE=Release 
+cmake --build build --config Release -j
 ```
 
-### Test
+### Test/Run
 
+> [!NOTE]
+> If you are working in the same window used for the build, proceed to step 2.
 
 1. Enable oneAPI running environment:
 
@@ -308,30 +311,29 @@ cmd.exe "/K" '"C:\Program Files (x86)\Intel\oneAPI\setvars.bat" && powershell'
 
 2. Verify installation
 
-In the oneAPI command line within the bin folder, run the following to print the available SYCL devices:
+In the oneAPI command line within the whisper folder, run the following to print the available SYCL devices:
 
 ```
-./whisper-ls-sycl-device.exe
+cd build\bin 
+.\whisper-ls-sycl-device.exe
 ```
 
 There should be one or more *level-zero* GPU devices displayed as **[ext_oneapi_level_zero:gpu]**. Below is example of such output detecting an *Intel Iris Xe* GPU as a Level-zero SYCL device:
 
 Output (example):
 ```
-[opencl:acc:0] Intel(R) FPGA Emulation Platform for OpenCL(TM), Intel(R) FPGA Emulation Device OpenCL 1.2  [2023.16.10.0.17_160000]
-[opencl:cpu:1] Intel(R) OpenCL, 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz OpenCL 3.0 (Build 0) [2023.16.10.0.17_160000]
-[opencl:gpu:2] Intel(R) OpenCL Graphics, Intel(R) Iris(R) Xe Graphics OpenCL 3.0 NEO  [31.0.101.5186]
-[ext_oneapi_level_zero:gpu:0] Intel(R) Level-Zero, Intel(R) Iris(R) Xe Graphics 1.3 [1.3.28044]
-```
+Found 1 SYCL devices:
+|  |                   |                                       |       |Max    |        |Max  |Global |                     |
+|  |                   |                                       |       |compute|Max work|sub  |mem    |                     |
+|ID|        Device Type|                                   Name|Version|units  |group   |group|size   |       Driver version|
+|--|-------------------|---------------------------------------|-------|-------|--------|-----|-------|---------------------|
+| 0| [level_zero:gpu:0]|                Intel Arc B580 Graphics|   20.1|    160|    1024|   32| 12452M|         1.17.39894+4|
 
-|Attribute|Note|
-|-|-|
-|compute capability 1.3|Level-zero running time, recommended |
-|compute capability 3.0|OpenCL running time, slower than level-zero in most cases|
+```
 
 3. Set device ID and execute whisper.cpp
 > [!NOTE]
-> If more than one sycl device exists or device 0 is not your gpu set your perfered sycl device using ID from above (-dev #)
+> If more than one sycl device exists set your perfered sycl device using ID from above (-dev #)
 > it defaults to 0
 
 Within build dir run a quick test (download a model from https://huggingface.co/ggerganov/whisper.cpp)
