@@ -363,8 +363,8 @@ Using device **0** (Intel(R) Arc(TM) A770 Graphics) as main device
 #### deprecated
 |Name|Value|Function|
 |-|-|-|
-|WHISPER_SYCL|ON (mandatory)|Enable build with SYCL code path. <br>For FP32/FP16, WHISPER_SYCL=ON is mandatory.|
-|WHISPER_SYCL_F16|ON (optional)|Enable FP16 build with SYCL code path.For FP32, do not set it.|
+|WHISPER_SYCL|ON |Enable build with SYCL code path. <br>For FP32/FP16, Use GGML_SYCL|
+|WHISPER_SYCL_F16|ON (optional)|Enable FP16 build with SYCL code path.For FP32, do not set it. UPDATED TO: GGML_SYCL_FP16|
 
 
 
