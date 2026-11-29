@@ -273,7 +273,7 @@ b. The new Visual Studio will install Ninja as default. (If not, please install 
 
 ### Build locally:
 
-In the Intel oneAPI command prompt for Intel 64 for Visual Studio command line window, step into the whisper.cpp main directory and run the following:
+In the Intel oneAPI command prompt for Intel 64 for Visual Studio command line window, step into the whisper.cpp main directory and run the following (if setvars.bat has not been run):
 
 ```
 @call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64 --force
