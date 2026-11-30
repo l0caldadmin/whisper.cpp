@@ -4,6 +4,8 @@
 #include <vector>
 #include <cstdint>
 
+bool common_getenv(const char * name, std::string & value);
+
 // Read WAV audio file and store the PCM data into pcmf32
 // fname can be a buffer of WAV data instead of a filename
 // The sample rate of the audio must be equal to COMMON_SAMPLE_RATE

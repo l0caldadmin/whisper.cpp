@@ -9,9 +9,11 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <ctime>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 #include <memory>
@@ -196,7 +198,8 @@ void whisper_print_usage(int /*argc*/, char ** argv, const whisper_params & para
 }
 
 bool whisper_params_parse(int argc, char ** argv, whisper_params & params, server_params & sparams) {
-    if (const char * env_device = std::getenv("WHISPER_ARG_DEVICE")) {
+    std::string env_device;
+    if (common_getenv("WHISPER_ARG_DEVICE", env_device)) {
         params.gpu_device = std::stoi(env_device);
     }
 
@@ -302,12 +305,25 @@ std::string generate_temp_filename(const std::string &path, const std::string &p
     static std::mt19937 rng{std::random_device{}()};
     std::uniform_int_distribution<long long> dist(0, 1e9);
 
+#ifdef _WIN32
+    std::tm local_time;
+    if (localtime_s(&local_time, &now_time_t) != 0) {
+        throw std::runtime_error("failed to convert local time");
+    }
+#else
+    const std::tm * local_time_ptr = std::localtime(&now_time_t);
+    if (!local_time_ptr) {
+        throw std::runtime_error("failed to convert local time");
+    }
+    const std::tm local_time = *local_time_ptr;
+#endif
+
     std::stringstream ss;
     ss << path
        << std::filesystem::path::preferred_separator
        << prefix
        << "-"
-       << std::put_time(std::localtime(&now_time_t), "%Y%m%d-%H%M%S")
+       << std::put_time(&local_time, "%Y%m%d-%H%M%S")
        << "-"
        << dist(rng)
        << extension;

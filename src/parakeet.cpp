@@ -27,7 +27,11 @@
 #include <vector>
 
 #ifdef _MSC_VER
+#if defined(__INTEL_LLVM_COMPILER)
+#include <filesystem>
+#else
 #include <codecvt>
+#endif
 #endif
 
 #if defined(PARAKEET_BIG_ENDIAN)
@@ -3055,9 +3059,13 @@ struct parakeet_context * parakeet_init_from_file_with_params_no_state(const cha
     PARAKEET_LOG_INFO("%s: loading model from '%s'\n", __func__, path_model);
 #ifdef _MSC_VER
     // Convert UTF-8 path to wide string (UTF-16) for Windows, resolving character encoding issues.
+#if defined(__INTEL_LLVM_COMPILER)
+    auto fin = std::ifstream(std::filesystem::u8path(path_model), std::ios::binary);
+#else
     std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
     std::wstring path_model_wide = converter.from_bytes(path_model);
     auto fin = std::ifstream(path_model_wide, std::ios::binary);
+#endif
 #else
     auto fin = std::ifstream(path_model, std::ios::binary);
 #endif

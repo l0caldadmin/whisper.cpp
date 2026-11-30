@@ -30,10 +30,12 @@
 #include <climits>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <functional>
 #include <map>
+#include <memory>
 #include <random>
 #include <regex>
 #include <set>
@@ -42,7 +44,11 @@
 #include <vector>
 
 #ifdef _MSC_VER
+#if defined(__INTEL_LLVM_COMPILER)
+#include <filesystem>
+#else
 #include <codecvt>
+#endif
 #endif
 
 #if defined(WHISPER_BIG_ENDIAN)
@@ -3556,7 +3562,20 @@ struct whisper_state * whisper_init_state(whisper_context * ctx) {
     }
 #endif
 
-    if (const char * aneforge_dir = getenv("ANEFORGE_ENCODER")) {
+#ifdef _WIN32
+    char * aneforge_raw = nullptr;
+    size_t aneforge_size = 0;
+    if (_dupenv_s(&aneforge_raw, &aneforge_size, "ANEFORGE_ENCODER") != 0) {
+        WHISPER_LOG_ERROR("%s: failed to read ANEFORGE_ENCODER\n", __func__);
+        whisper_free_state(state);
+        return nullptr;
+    }
+    std::unique_ptr<char, decltype(&std::free)> aneforge_owner(aneforge_raw, &std::free);
+    const char * aneforge_dir = aneforge_owner.get();
+#else
+    const char * aneforge_dir = std::getenv("ANEFORGE_ENCODER");
+#endif
+    if (aneforge_dir) {
         WHISPER_LOG_INFO("%s: loading ANEForge encoder from '%s'\n", __func__, aneforge_dir);
         WHISPER_LOG_INFO("%s: compiling for the ANE (one time) ...\n", __func__);
         state->ctx_aneforge = whisper_aneforge_init(aneforge_dir);
@@ -3738,9 +3757,13 @@ struct whisper_context * whisper_init_from_file_with_params_no_state(const char 
     WHISPER_LOG_INFO("%s: loading model from '%s'\n", __func__, path_model);
 #ifdef _MSC_VER
     // Convert UTF-8 path to wide string (UTF-16) for Windows, resolving character encoding issues.
+#if defined(__INTEL_LLVM_COMPILER)
+    auto fin = std::ifstream(std::filesystem::u8path(path_model), std::ios::binary);
+#else
     std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
     std::wstring path_model_wide = converter.from_bytes(path_model);
     auto fin = std::ifstream(path_model_wide, std::ios::binary);
+#endif
 #else
     auto fin = std::ifstream(path_model, std::ios::binary);
 #endif
@@ -4884,9 +4907,13 @@ struct whisper_vad_context * whisper_vad_init_from_file_with_params(
         struct whisper_vad_context_params params) {
     WHISPER_LOG_INFO("%s: loading VAD model from '%s'\n", __func__, path_model);
 #ifdef _MSC_VER
+#if defined(__INTEL_LLVM_COMPILER)
+    auto fin = std::ifstream(std::filesystem::u8path(path_model), std::ios::binary);
+#else
     std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
     std::wstring path_model_wide = converter.from_bytes(path_model);
     auto fin = std::ifstream(path_model_wide, std::ios::binary);
+#endif
 #else
     auto fin = std::ifstream(path_model, std::ios::binary);
 #endif

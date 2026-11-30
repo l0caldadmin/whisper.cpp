@@ -131,7 +131,8 @@ static char * requires_value_error(const std::string & arg) {
 }
 
 static bool whisper_params_parse(int argc, char ** argv, whisper_params & params) {
-    if (const char * env_device = std::getenv("WHISPER_ARG_DEVICE")) {
+    std::string env_device;
+    if (common_getenv("WHISPER_ARG_DEVICE", env_device)) {
         params.gpu_device = std::stoi(env_device);
     }
 

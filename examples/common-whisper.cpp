@@ -32,7 +32,32 @@
 #endif
 
 #include <cstring>
+#include <cstdlib>
 #include <fstream>
+#include <memory>
+#include <stdexcept>
+
+bool common_getenv(const char * name, std::string & value) {
+#ifdef _WIN32
+    char * raw = nullptr;
+    size_t size = 0;
+    if (_dupenv_s(&raw, &size, name) != 0) {
+        throw std::runtime_error(std::string("failed to read environment variable: ") + name);
+    }
+    std::unique_ptr<char, decltype(&std::free)> env(raw, &std::free);
+    if (!env) {
+        return false;
+    }
+    value = env.get();
+#else
+    const char * env = std::getenv(name);
+    if (!env) {
+        return false;
+    }
+    value = env;
+#endif
+    return true;
+}
 
 #ifdef WHISPER_COMMON_FFMPEG
 // as implemented in ffmpeg-trancode.cpp only embedded in common lib if whisper built with ffmpeg support
@@ -123,8 +148,8 @@ bool read_audio_data(const std::string & fname, std::vector<float> & pcmf32, std
 
         // first try miniaudio. if it fails (or skipped) - try ffmpeg
         {
-            const char * skip = getenv("WHISPER_COMMON_MINIAUDIO_SKIP");
-            if (!skip || strlen(skip) == 0 || strcmp(skip, "0") == 0) {
+            std::string skip;
+            if (!common_getenv("WHISPER_COMMON_MINIAUDIO_SKIP", skip) || skip.empty() || skip == "0") {
                 fprintf(stderr, "%s: trying to decode with miniaudio\n", __func__);
 
                 result = ma_decoder_init_file(fname.c_str(), &decoder_config, &decoder);

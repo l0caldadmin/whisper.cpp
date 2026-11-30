@@ -1,6 +1,15 @@
 # TODO: should not use this
 if (WIN32)
-    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+    if (WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "IntelLLVM")
+        if (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+        else()
+            add_compile_definitions($<$<COMPILE_LANGUAGE:CXX>:_CRT_SECURE_NO_WARNINGS>)
+        endif()
+    elseif (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+        add_compile_definitions($<$<COMPILE_LANGUAGE:C>:_CRT_SECURE_NO_WARNINGS>)
+    else()
+        add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+    endif()
 
     if (BUILD_SHARED_LIBS)
         set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
@@ -218,6 +227,11 @@ set_target_properties(parakeet PROPERTIES
 
 target_include_directories(whisper PUBLIC . ../include)
 target_compile_features   (whisper PUBLIC cxx_std_11) # don't bump
+
+if (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+    target_compile_features(whisper PRIVATE cxx_std_17)
+    target_compile_features(parakeet PRIVATE cxx_std_17)
+endif()
 
 if (CMAKE_CXX_BYTE_ORDER STREQUAL "BIG_ENDIAN")
     set(WHISPER_EXTRA_FLAGS ${WHISPER_EXTRA_FLAGS} -DWHISPER_BIG_ENDIAN)

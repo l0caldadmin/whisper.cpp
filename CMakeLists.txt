@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.5) # for add_link_options and implicit target d
 project("whisper.cpp" C CXX)
 include(CheckIncludeFileCXX)
 
+if (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
+endif()
+
 ### whisper.cpp version
 set(WHISPER_VERSION_MAJOR 1)
 set(WHISPER_VERSION_MINOR 9)
@@ -301,9 +305,27 @@ if (MSVC)
         /wd4305  # Truncation from 'type1' to 'type2' (often double to float)
         /wd4996  # Function or variable may be unsafe/deprecated
     )
+    set(MSVC_WARNING_FLAGS_C ${MSVC_WARNING_FLAGS})
+    set(MSVC_WARNING_FLAGS_CXX ${MSVC_WARNING_FLAGS})
+    if (WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "IntelLLVM")
+        set(MSVC_WARNING_FLAGS_C "")
+    endif()
+    if (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+        set(MSVC_WARNING_FLAGS_CXX "")
+    endif()
     function(disable_msvc_warnings target_name)
         if(TARGET ${target_name})
-            target_compile_options(${target_name} PRIVATE ${MSVC_WARNING_FLAGS})
+            if (WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "IntelLLVM")
+                target_compile_options(${target_name} PRIVATE
+                    "$<$<COMPILE_LANGUAGE:C>:${MSVC_WARNING_FLAGS_C}>"
+                    "$<$<COMPILE_LANGUAGE:CXX>:${MSVC_WARNING_FLAGS_CXX}>")
+            elseif (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+                target_compile_options(${target_name} PRIVATE
+                    "$<$<COMPILE_LANGUAGE:C>:${MSVC_WARNING_FLAGS_C}>"
+                    "$<$<COMPILE_LANGUAGE:CXX>:${MSVC_WARNING_FLAGS_CXX}>")
+            else()
+                target_compile_options(${target_name} PRIVATE ${MSVC_WARNING_FLAGS})
+            endif()
         endif()
     endfunction()
 

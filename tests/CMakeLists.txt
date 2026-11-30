@@ -1,6 +1,15 @@
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if (GGML_SYCL AND TARGET ggml-sycl AND TARGET ggml-cpu)
+    add_executable(test-sycl-flash-attn test-sycl-flash-attn.cpp)
+    target_link_libraries(test-sycl-flash-attn PRIVATE ggml ggml-cpu ggml-sycl)
+    add_test(NAME test-sycl-flash-attn
+        COMMAND ${CMAKE_COMMAND} -E env GGML_SYCL_FA_ONEDNN=0 $<TARGET_FILE:test-sycl-flash-attn>)
+    add_test(NAME test-sycl-flash-attn-onednn
+        COMMAND ${CMAKE_COMMAND} -E env GGML_SYCL_FA_ONEDNN=1 $<TARGET_FILE:test-sycl-flash-attn>)
+endif()
+
 if (EMSCRIPTEN)
     #
     # test-whisper-js
