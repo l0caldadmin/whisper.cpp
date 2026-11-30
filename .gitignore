@@ -13,10 +13,12 @@
 /CMakeUserPresets.json
 /talk-llama.dSYM/
 
+# Build
 build/
 build-*/
 build_*/
 tmp/
+build.log
 
 # SPM
 .build/
